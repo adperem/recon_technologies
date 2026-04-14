@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recon Report - {{ domain }}</title>
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --border: #30363d;
+            --accent: #58a6ff;
+            --critical: #f85149;
+            --high: #f0883e;
+            --medium: #d29922;
+            --low: #58a6ff;
+            --info: #8b949e;
+            --success: #3fb950;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .report-header {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 40px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .report-header h1 {
+            font-size: 2em;
+            color: var(--accent);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .report-header .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1em;
+        }
+
+        .report-header .meta {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .report-header .meta-item {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+        }
+
+        .report-header .meta-item strong {
+            color: var(--text-primary);
+        }
+
+        /* Executive Summary */
+        .executive-summary {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .executive-summary h2 {
+            color: var(--accent);
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .risk-gauge {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .risk-score-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .risk-critical { border: 4px solid var(--critical); color: var(--critical); }
+        .risk-high { border: 4px solid var(--high); color: var(--high); }
+        .risk-medium { border: 4px solid var(--medium); color: var(--medium); }
+        .risk-low { border: 4px solid var(--low); color: var(--low); }
+        .risk-info { border: 4px solid var(--info); color: var(--info); }
+
+        .risk-bar {
+            flex: 1;
+            height: 20px;
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .risk-bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-card .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .stat-card .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+
+        /* Sections */
+        .section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .section-header {
+            background: var(--bg-tertiary);
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+
+        .section-header h3 {
+            color: var(--accent);
+            font-size: 1.1em;
+        }
+
+        .section-header .toggle {
+            color: var(--text-secondary);
+            font-size: 1.2em;
+            transition: transform 0.3s;
+        }
+
+        .section-content {
+            padding: 20px;
+        }
+
+        .section.collapsed .section-content {
+            display: none;
+        }
+
+        .section.collapsed .toggle {
+            transform: rotate(-90deg);
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: var(--bg-tertiary);
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover { background: rgba(88, 166, 255, 0.05); }
+
+        /* Severity Badges */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-critical { background: rgba(248, 81, 73, 0.2); color: var(--critical); border: 1px solid var(--critical); }
+        .badge-high { background: rgba(240, 136, 62, 0.2); color: var(--high); border: 1px solid var(--high); }
+        .badge-medium { background: rgba(210, 153, 34, 0.2); color: var(--medium); border: 1px solid var(--medium); }
+        .badge-low { background: rgba(88, 166, 255, 0.2); color: var(--low); border: 1px solid var(--low); }
+        .badge-info { background: rgba(139, 148, 158, 0.2); color: var(--info); border: 1px solid var(--info); }
+
+        /* Key-Value pairs */
+        .kv-grid {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 8px;
+        }
+
+        .kv-key {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .kv-value {
+            color: var(--text-primary);
+            word-break: break-all;
+        }
+
+        /* Subsection */
+        .subsection {
+            margin: 15px 0;
+            padding: 15px;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+        }
+
+        .subsection h4 {
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        /* Security header status */
+        .header-present { color: var(--success); }
+        .header-missing { color: var(--critical); }
+
+        /* Vuln card */
+        .vuln-card {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid;
+        }
+
+        .vuln-card.sev-critical { border-left-color: var(--critical); }
+        .vuln-card.sev-high { border-left-color: var(--high); }
+        .vuln-card.sev-medium { border-left-color: var(--medium); }
+        .vuln-card.sev-low { border-left-color: var(--low); }
+        .vuln-card.sev-info { border-left-color: var(--info); }
+
+        .vuln-card .vuln-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .vuln-card .vuln-desc {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .vuln-card .vuln-meta {
+            font-size: 0.8em;
+            color: var(--text-secondary);
+        }
+
+        .vuln-card .vuln-meta a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .vuln-card .vuln-meta a:hover {
+            text-decoration: underline;
+        }
+
+        /* Footer */
+        .report-footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-secondary);
+            font-size: 0.85em;
+            border-top: 1px solid var(--border);
+            margin-top: 30px;
+        }
+
+        .disclaimer {
+            background: rgba(210, 153, 34, 0.1);
+            border: 1px solid var(--medium);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            font-size: 0.85em;
+            color: var(--medium);
+        }
+
+        /* Severity distribution */
+        .severity-dist {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .severity-dist .sev-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            background: var(--bg-tertiary);
+            border-radius: 20px;
+            font-size: 0.85em;
+        }
+
+        .sev-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .sev-dot-critical { background: var(--critical); }
+        .sev-dot-high { background: var(--high); }
+        .sev-dot-medium { background: var(--medium); }
+        .sev-dot-low { background: var(--low); }
+        .sev-dot-info { background: var(--info); }
+
+        /* Cookie table */
+        .cookie-flags .present { color: var(--success); }
+        .cookie-flags .absent { color: var(--critical); }
+
+        @media print {
+            body { background: white; color: black; }
+            .section-content { display: block !important; }
+            .section-header { background: #f0f0f0; }
+            .toggle { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            .kv-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .report-header .meta { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="report-header">
+            <h1>DOMAIN RECON REPORT</h1>
+            <p class="subtitle">{{ domain }}</p>
+            <div class="meta">
+                <div class="meta-item"><strong>Scan Date:</strong> {{ timestamp }}</div>
+                <div class="meta-item"><strong>Duration:</strong> {{ "%.1f"|format(scan_duration) }}s</div>
+                <div class="meta-item"><strong>Tool:</strong> DomainRecon v1.0</div>
+            </div>
+        </div>
+
+        <!-- Executive Summary -->
+        <div class="executive-summary">
+            <h2>Executive Summary</h2>
+            <div class="risk-gauge">
+                <div class="risk-score-circle risk-{{ risk_level|lower }}">
+                    {{ risk_score }}
+                </div>
+                <div style="flex:1">
+                    <div style="margin-bottom:8px;">
+                        <strong>Risk Level: </strong>
+                        <span class="badge badge-{{ risk_level|lower }}">{{ risk_level }}</span>
+                    </div>
+                    <div class="risk-bar">
+                        <div class="risk-bar-fill" style="width:{{ risk_score }}%;background:var(--{{ risk_level|lower }})"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">{{ technologies|length }}</div>
+                    <div class="stat-label">Technologies Detected</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ vulnerabilities|length }}</div>
+                    <div class="stat-label">Vulnerabilities Found</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ ports|length }}</div>
+                    <div class="stat-label">Open Ports</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ subdomains|length }}</div>
+                    <div class="stat-label">Subdomains</div>
+                </div>
+            </div>
+            {% if vulnerabilities %}
+            <div class="severity-dist">
+                {% set ns = namespace(crit=0, high=0, med=0, low=0, info=0) %}
+                {% for v in vulnerabilities %}
+                    {% if v.severity == 'CRITICAL' %}{% set ns.crit = ns.crit + 1 %}
+                    {% elif v.severity == 'HIGH' %}{% set ns.high = ns.high + 1 %}
+                    {% elif v.severity == 'MEDIUM' %}{% set ns.med = ns.med + 1 %}
+                    {% elif v.severity == 'LOW' %}{% set ns.low = ns.low + 1 %}
+                    {% else %}{% set ns.info = ns.info + 1 %}{% endif %}
+                {% endfor %}
+                {% if ns.crit %}<div class="sev-item"><span class="sev-dot sev-dot-critical"></span> {{ ns.crit }} Critical</div>{% endif %}
+                {% if ns.high %}<div class="sev-item"><span class="sev-dot sev-dot-high"></span> {{ ns.high }} High</div>{% endif %}
+                {% if ns.med %}<div class="sev-item"><span class="sev-dot sev-dot-medium"></span> {{ ns.med }} Medium</div>{% endif %}
+                {% if ns.low %}<div class="sev-item"><span class="sev-dot sev-dot-low"></span> {{ ns.low }} Low</div>{% endif %}
+                {% if ns.info %}<div class="sev-item"><span class="sev-dot sev-dot-info"></span> {{ ns.info }} Info</div>{% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- DNS & Infrastructure -->
+        <div class="section" id="dns-section">
+            <div class="section-header" onclick="this.parentElement.classList.toggle('collapsed')">
+                <h3>Phase 1: DNS &amp; Infrastructure</h3>
+                <span class="toggle">&#9660;</span>
+            </div>
+            <div class="section-content">
+                {% if dns %}
+                <div class="subsection">
+                    <h4>DNS Records</h4>
+                    <table>
+                        <thead><tr><th>Type</th><th>Value</th></tr></thead>
+                        <tbody>
+                        {% for rtype, records in dns.items() %}
+                            {% for record in records %}
+                            <tr><td>{{ rtype }}</td><td>{{ record }}</td></tr>
+                            {% endfor %}
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+
+                {% if whois %}
+                <div class="subsection">
+                    <h4>WHOIS Information</h4>
+                    <div class="kv-grid">
+                        {% for key, value in whois.items() %}
+                        <div class="kv-key">{{ key }}</div>
+                        <div class="kv-value">{{ value }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if subdomains %}
+                <div class="subsection">
+                    <h4>Subdomains ({{ subdomains|length }})</h4>
+                    <table>
+                        <thead><tr><th>Subdomain</th><th>IP Address</th></tr></thead>
+                        <tbody>
+                        {% for sub in subdomains[:50] %}
+                        <tr><td>{{ sub.name }}</td><td>{{ sub.ip|default('N/A') }}</td></tr>
+                        {% endfor %}
+                        {% if subdomains|length > 50 %}
+                        <tr><td colspan="2" style="text-align:center;color:var(--text-secondary)">... and {{ subdomains|length - 50 }} more</td></tr>
+                        {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+
+                {% if geolocation %}
+                <div class="subsection">
+                    <h4>IP Geolocation</h4>
+                    <div class="kv-grid">
+                        {% for key, value in geolocation.items() %}
+                        <div class="kv-key">{{ key }}</div>
+                        <div class="kv-value">{{ value }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Technologies -->
+        <div class="section" id="tech-section">
+            <div class="section-header" onclick="this.parentElement.classList.toggle('collapsed')">
+                <h3>Phase 2: Technologies Detected</h3>
+                <span class="toggle">&#9660;</span>
+            </div>
+            <div class="section-content">
+                {% if technologies %}
+                <table>
+                    <thead><tr><th>Technology</th><th>Version</th><th>Category</th><th>Confidence</th></tr></thead>
+                    <tbody>
+                    {% for tech in technologies %}
+                    <tr>
+                        <td>{{ tech.name }}</td>
+                        <td>{{ tech.version|default('Unknown') }}</td>
+                        <td>{{ tech.category }}</td>
+                        <td>{{ tech.confidence }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                {% endif %}
+
+                {% if ssl %}
+                <div class="subsection">
+                    <h4>SSL/TLS Certificate</h4>
+                    <div class="kv-grid">
+                        {% for key, value in ssl.items() if key != 'protocols' and key != 'ciphers' %}
+                        <div class="kv-key">{{ key }}</div>
+                        <div class="kv-value">{{ value }}</div>
+                        {% endfor %}
+                    </div>
+                    {% if ssl.protocols %}
+                    <h4 style="margin-top:15px;">Supported Protocols</h4>
+                    <table>
+                        <thead><tr><th>Protocol</th><th>Status</th></tr></thead>
+                        <tbody>
+                        {% for proto, supported in ssl.protocols.items() %}
+                        <tr>
+                            <td>{{ proto }}</td>
+                            <td class="{{ 'header-present' if supported else 'header-missing' }}">{{ 'Supported' if supported else 'Not Supported' }}</td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% if security_headers %}
+                <div class="subsection">
+                    <h4>Security Headers</h4>
+                    <table>
+                        <thead><tr><th>Header</th><th>Status</th><th>Value</th><th>Assessment</th></tr></thead>
+                        <tbody>
+                        {% for header in security_headers %}
+                        <tr>
+                            <td>{{ header.name }}</td>
+                            <td class="{{ 'header-present' if header.present else 'header-missing' }}">
+                                {{ 'Present' if header.present else 'Missing' }}
+                            </td>
+                            <td>{{ header.value|default('-') }}</td>
+                            <td><span class="badge badge-{{ header.severity|lower }}">{{ header.severity }}</span></td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+
+                {% if waf %}
+                <div class="subsection">
+                    <h4>WAF Detection</h4>
+                    <div class="kv-grid">
+                        <div class="kv-key">WAF Detected</div>
+                        <div class="kv-value">{{ 'Yes' if waf.detected else 'No' }}</div>
+                        {% if waf.name %}
+                        <div class="kv-key">WAF Name</div>
+                        <div class="kv-value">{{ waf.name }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if cookies %}
+                <div class="subsection">
+                    <h4>Cookies Analysis</h4>
+                    <table>
+                        <thead><tr><th>Name</th><th>Secure</th><th>HttpOnly</th><th>SameSite</th></tr></thead>
+                        <tbody>
+                        {% for cookie in cookies %}
+                        <tr>
+                            <td>{{ cookie.name }}</td>
+                            <td class="cookie-flags {{ 'present' if cookie.secure else 'absent' }}">{{ 'Yes' if cookie.secure else 'No' }}</td>
+                            <td class="cookie-flags {{ 'present' if cookie.httponly else 'absent' }}">{{ 'Yes' if cookie.httponly else 'No' }}</td>
+                            <td>{{ cookie.samesite|default('Not Set') }}</td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Open Ports -->
+        {% if ports %}
+        <div class="section" id="ports-section">
+            <div class="section-header" onclick="this.parentElement.classList.toggle('collapsed')">
+                <h3>Phase 3: Open Ports &amp; Services</h3>
+                <span class="toggle">&#9660;</span>
+            </div>
+            <div class="section-content">
+                <table>
+                    <thead><tr><th>Port</th><th>State</th><th>Service</th><th>Version</th><th>Banner</th></tr></thead>
+                    <tbody>
+                    {% for port in ports %}
+                    <tr>
+                        <td>{{ port.port }}/{{ port.protocol|default('tcp') }}</td>
+                        <td>{{ port.state }}</td>
+                        <td>{{ port.service|default('unknown') }}</td>
+                        <td>{{ port.version|default('-') }}</td>
+                        <td>{{ port.banner|default('-')|truncate(80) }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Vulnerabilities -->
+        {% if vulnerabilities %}
+        <div class="section" id="vulns-section">
+            <div class="section-header" onclick="this.parentElement.classList.toggle('collapsed')">
+                <h3>Phase 4: Vulnerabilities ({{ vulnerabilities|length }})</h3>
+                <span class="toggle">&#9660;</span>
+            </div>
+            <div class="section-content">
+                {% for vuln in vulnerabilities|sort(attribute='cvss_score', reverse=True) %}
+                <div class="vuln-card sev-{{ vuln.severity|lower }}">
+                    <div class="vuln-title">
+                        <span class="badge badge-{{ vuln.severity|lower }}">{{ vuln.severity }}</span>
+                        {{ vuln.cve_id|default('N/A') }} - CVSS: {{ vuln.cvss_score|default('N/A') }}
+                    </div>
+                    <div class="vuln-desc">{{ vuln.description }}</div>
+                    <div class="vuln-meta">
+                        <strong>Affected:</strong> {{ vuln.affected_component|default('Unknown') }}
+                        {% if vuln.references %}
+                        | <strong>Reference:</strong>
+                        {% for ref in vuln.references[:2] %}
+                        <a href="{{ ref }}" target="_blank">{{ ref|truncate(60) }}</a>
+                        {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Disclaimer & Footer -->
+        <div class="disclaimer">
+            <strong>Legal Disclaimer:</strong> This report was generated for authorized security assessment purposes only.
+            Unauthorized access to computer systems is illegal. The findings in this report should be used solely to
+            improve the security posture of the assessed systems. The tool operator is responsible for ensuring proper
+            authorization was obtained before conducting any assessment.
+        </div>
+
+        <div class="report-footer">
+            <p>Generated by <strong>DomainRecon v1.0</strong></p>
+            <p>Report generated on {{ timestamp }}</p>
+            <p style="margin-top:10px; font-size:0.8em;">This document is confidential and intended for authorized recipients only.</p>
+        </div>
+    </div>
+
+    <script>
+        // Minimal JS for collapsible sections
+        document.querySelectorAll('.section-header').forEach(header => {
+            header.addEventListener('click', () => {
+                header.parentElement.classList.toggle('collapsed');
+            });
+        });
+    </script>
+</body>
+</html>
