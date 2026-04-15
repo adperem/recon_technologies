@@ -1,6 +1,10 @@
 # Reports output
 reports/
 
+# CVE cache
+.cve_cache/
+cve_database.json
+
 # Python
 __pycache__/
 *.py[cod]

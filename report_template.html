@@ -315,6 +315,76 @@
             text-decoration: underline;
         }
 
+        .kev-badge {
+            background: var(--critical);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.7em;
+            font-weight: bold;
+            margin-left: 6px;
+        }
+        .exploit-badge {
+            background: var(--high);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.7em;
+            font-weight: bold;
+            margin-left: 6px;
+        }
+        .source-badge {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.7em;
+            margin-left: 6px;
+        }
+        .epss-bar {
+            display: inline-block;
+            width: 60px;
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            overflow: hidden;
+            vertical-align: middle;
+            margin-left: 4px;
+        }
+        .epss-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+        .remediation {
+            color: var(--success);
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+        .vuln-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .vuln-summary-card {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+        .vuln-summary-card .count {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        .vuln-summary-card .label {
+            font-size: 0.8em;
+            color: var(--text-secondary);
+        }
+        .component-group h4 {
+            margin: 15px 0 5px 0;
+            color: var(--accent);
+        }
+
         /* Footer */
         .report-footer {
             text-align: center;
@@ -655,15 +725,58 @@
                 <span class="toggle">&#9660;</span>
             </div>
             <div class="section-content">
+                {% if vuln_summary %}
+                <div class="vuln-summary-grid">
+                    <div class="vuln-summary-card">
+                        <div class="count" style="color: var(--critical)">{{ vuln_summary.by_severity.CRITICAL|default(0) }}</div>
+                        <div class="label">Critical</div>
+                    </div>
+                    <div class="vuln-summary-card">
+                        <div class="count" style="color: var(--high)">{{ vuln_summary.by_severity.HIGH|default(0) }}</div>
+                        <div class="label">High</div>
+                    </div>
+                    <div class="vuln-summary-card">
+                        <div class="count" style="color: var(--medium)">{{ vuln_summary.by_severity.MEDIUM|default(0) }}</div>
+                        <div class="label">Medium</div>
+                    </div>
+                    <div class="vuln-summary-card">
+                        <div class="count" style="color: var(--low)">{{ vuln_summary.by_severity.LOW|default(0) }}</div>
+                        <div class="label">Low</div>
+                    </div>
+                    {% if vuln_summary.cisa_kev_count %}
+                    <div class="vuln-summary-card">
+                        <div class="count" style="color: var(--critical)">{{ vuln_summary.cisa_kev_count }}</div>
+                        <div class="label">CISA KEV</div>
+                    </div>
+                    {% endif %}
+                    {% if vuln_summary.exploitable_count %}
+                    <div class="vuln-summary-card">
+                        <div class="count" style="color: var(--high)">{{ vuln_summary.exploitable_count }}</div>
+                        <div class="label">Exploitable</div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
                 {% for vuln in vulnerabilities|sort(attribute='cvss_score', reverse=True) %}
                 <div class="vuln-card sev-{{ vuln.severity|lower }}">
                     <div class="vuln-title">
                         <span class="badge badge-{{ vuln.severity|lower }}">{{ vuln.severity }}</span>
                         {{ vuln.cve_id|default('N/A') }} - CVSS: {{ vuln.cvss_score|default('N/A') }}
+                        {% if vuln.cisa_kev %}<span class="kev-badge">CISA KEV</span>{% endif %}
+                        {% if vuln.exploit_available and not vuln.cisa_kev %}<span class="exploit-badge">EXPLOIT</span>{% endif %}
+                        <span class="source-badge">{{ vuln.source|default('unknown') }}</span>
+                        {% if vuln.epss_score %}
+                        <span style="font-size:0.75em; margin-left:6px;">EPSS: {{ "%.1f"|format(vuln.epss_score * 100) }}%</span>
+                        <span class="epss-bar"><span class="epss-bar-fill" style="width:{{ (vuln.epss_score * 100)|int }}%; background: {% if vuln.epss_score > 0.5 %}var(--critical){% elif vuln.epss_score > 0.2 %}var(--medium){% else %}var(--low){% endif %};"></span></span>
+                        {% endif %}
                     </div>
                     <div class="vuln-desc">{{ vuln.description }}</div>
                     <div class="vuln-meta">
                         <strong>Affected:</strong> {{ vuln.affected_component|default('Unknown') }}
+                        {% if vuln.fixed_version %}
+                        | <strong>Fixed in:</strong> {{ vuln.fixed_version }}
+                        {% endif %}
                         {% if vuln.references %}
                         | <strong>Reference:</strong>
                         {% for ref in vuln.references[:2] %}
@@ -671,6 +784,9 @@
                         {% endfor %}
                         {% endif %}
                     </div>
+                    {% if vuln.remediation %}
+                    <div class="remediation">&#9654; {{ vuln.remediation }}</div>
+                    {% endif %}
                 </div>
                 {% endfor %}
             </div>

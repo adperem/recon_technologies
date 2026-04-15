@@ -46,7 +46,7 @@ except ImportError:
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 colorama_init(autoreset=True)
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __author__ = "DomainRecon Team"
 
 BANNER = f"""
@@ -204,56 +204,183 @@ HIGH_RISK_PORTS = {
 
 KNOWN_VULNS_DB = {
     "apache": [
-        {"max_ver": "2.4.49", "cve": "CVE-2021-41773", "cvss": 7.5, "severity": "HIGH",
-         "desc": "Path traversal and file disclosure vulnerability"},
-        {"max_ver": "2.4.50", "cve": "CVE-2021-42013", "cvss": 9.8, "severity": "CRITICAL",
-         "desc": "Path traversal and RCE via mod_cgi"},
-        {"max_ver": "2.4.53", "cve": "CVE-2022-31813", "cvss": 9.8, "severity": "CRITICAL",
-         "desc": "mod_proxy X-Forwarded-For header bypass"},
+        {"affected_to": "2.4.49", "fixed_version": "2.4.50", "cve": "CVE-2021-41773", "cvss": 7.5,
+         "severity": "HIGH", "desc": "Path traversal and file disclosure vulnerability",
+         "exploit_available": True, "cisa_kev": True},
+        {"affected_to": "2.4.50", "fixed_version": "2.4.51", "cve": "CVE-2021-42013", "cvss": 9.8,
+         "severity": "CRITICAL", "desc": "Path traversal and RCE via mod_cgi",
+         "exploit_available": True, "cisa_kev": True},
+        {"affected_to": "2.4.53", "fixed_version": "2.4.54", "cve": "CVE-2022-31813", "cvss": 9.8,
+         "severity": "CRITICAL", "desc": "mod_proxy X-Forwarded-For header bypass"},
     ],
     "nginx": [
-        {"max_ver": "1.25.3", "cve": "CVE-2023-44487", "cvss": 7.5, "severity": "HIGH",
-         "desc": "HTTP/2 Rapid Reset Attack (DDoS vulnerability)"},
-        {"max_ver": "1.21.6", "cve": "CVE-2022-41741", "cvss": 7.8, "severity": "HIGH",
-         "desc": "Memory corruption in mp4 module"},
+        {"affected_to": "1.25.3", "fixed_version": "1.25.4", "cve": "CVE-2023-44487", "cvss": 7.5,
+         "severity": "HIGH", "desc": "HTTP/2 Rapid Reset Attack (DDoS vulnerability)",
+         "exploit_available": True, "cisa_kev": True},
+        {"affected_to": "1.21.6", "fixed_version": "1.22.0", "cve": "CVE-2022-41741", "cvss": 7.8,
+         "severity": "HIGH", "desc": "Memory corruption in mp4 module"},
     ],
     "wordpress": [
-        {"max_ver": "6.3.1", "cve": "CVE-2023-39999", "cvss": 4.3, "severity": "MEDIUM",
-         "desc": "Contributor+ comment read via REST API"},
-        {"max_ver": "6.4.2", "cve": "CVE-2024-31210", "cvss": 7.2, "severity": "HIGH",
-         "desc": "Remote Code Execution via plugin installation"},
+        {"affected_to": "6.3.1", "fixed_version": "6.3.2", "cve": "CVE-2023-39999", "cvss": 4.3,
+         "severity": "MEDIUM", "desc": "Contributor+ comment read via REST API"},
+        {"affected_to": "6.4.2", "fixed_version": "6.4.3", "cve": "CVE-2024-31210", "cvss": 7.2,
+         "severity": "HIGH", "desc": "Remote Code Execution via plugin installation",
+         "exploit_available": True},
     ],
     "jquery": [
-        {"max_ver": "3.4.1", "cve": "CVE-2020-11022", "cvss": 6.1, "severity": "MEDIUM",
-         "desc": "XSS via passing HTML from untrusted sources to DOM manipulation methods"},
-        {"max_ver": "3.4.1", "cve": "CVE-2020-11023", "cvss": 6.1, "severity": "MEDIUM",
-         "desc": "XSS in jQuery htmlPrefilter regex"},
-        {"max_ver": "1.11.9", "cve": "CVE-2015-9251", "cvss": 6.1, "severity": "MEDIUM",
-         "desc": "XSS via cross-domain AJAX request with text/javascript response"},
+        {"affected_to": "3.4.1", "fixed_version": "3.5.0", "cve": "CVE-2020-11022", "cvss": 6.1,
+         "severity": "MEDIUM", "desc": "XSS via passing HTML from untrusted sources to DOM manipulation methods",
+         "exploit_available": True},
+        {"affected_to": "3.4.1", "fixed_version": "3.5.0", "cve": "CVE-2020-11023", "cvss": 6.1,
+         "severity": "MEDIUM", "desc": "XSS in jQuery htmlPrefilter regex",
+         "exploit_available": True},
+        {"affected_to": "1.11.9", "fixed_version": "1.12.0", "cve": "CVE-2015-9251", "cvss": 6.1,
+         "severity": "MEDIUM", "desc": "XSS via cross-domain AJAX request with text/javascript response"},
     ],
     "php": [
-        {"max_ver": "8.1.27", "cve": "CVE-2024-2756", "cvss": 6.5, "severity": "MEDIUM",
-         "desc": "Cookie bypass vulnerability due to __Host-/__Secure- prefix handling"},
-        {"max_ver": "8.0.30", "cve": "CVE-2023-3824", "cvss": 9.8, "severity": "CRITICAL",
-         "desc": "Buffer overflow in phar reading"},
+        {"affected_to": "8.1.27", "fixed_version": "8.1.28", "cve": "CVE-2024-2756", "cvss": 6.5,
+         "severity": "MEDIUM", "desc": "Cookie bypass vulnerability due to __Host-/__Secure- prefix handling"},
+        {"affected_to": "8.0.30", "fixed_version": "8.1.0", "cve": "CVE-2023-3824", "cvss": 9.8,
+         "severity": "CRITICAL", "desc": "Buffer overflow in phar reading",
+         "exploit_available": True},
     ],
     "openssl": [
-        {"max_ver": "3.0.6", "cve": "CVE-2022-3602", "cvss": 7.5, "severity": "HIGH",
-         "desc": "X.509 Email Address buffer overflow"},
-        {"max_ver": "3.0.6", "cve": "CVE-2022-3786", "cvss": 7.5, "severity": "HIGH",
-         "desc": "X.509 Email Address variable length overflow"},
+        {"affected_to": "3.0.6", "fixed_version": "3.0.7", "cve": "CVE-2022-3602", "cvss": 7.5,
+         "severity": "HIGH", "desc": "X.509 Email Address buffer overflow",
+         "cisa_kev": True},
+        {"affected_to": "3.0.6", "fixed_version": "3.0.7", "cve": "CVE-2022-3786", "cvss": 7.5,
+         "severity": "HIGH", "desc": "X.509 Email Address variable length overflow"},
     ],
     "iis": [
-        {"max_ver": "10.0", "cve": "CVE-2021-31166", "cvss": 9.8, "severity": "CRITICAL",
-         "desc": "HTTP Protocol Stack Remote Code Execution"},
+        {"affected_to": "10.0", "fixed_version": None, "cve": "CVE-2021-31166", "cvss": 9.8,
+         "severity": "CRITICAL", "desc": "HTTP Protocol Stack Remote Code Execution",
+         "exploit_available": True, "cisa_kev": True},
     ],
     "drupal": [
-        {"max_ver": "9.5.10", "cve": "CVE-2023-36665", "cvss": 9.8, "severity": "CRITICAL",
-         "desc": "Prototype pollution in Drupal core library"},
+        {"affected_to": "9.5.10", "fixed_version": "9.5.11", "cve": "CVE-2023-36665", "cvss": 9.8,
+         "severity": "CRITICAL", "desc": "Prototype pollution in Drupal core library"},
+        {"affected_to": "10.1.5", "fixed_version": "10.1.6", "cve": "CVE-2023-44487", "cvss": 7.5,
+         "severity": "HIGH", "desc": "HTTP/2 Rapid Reset denial of service"},
     ],
     "joomla": [
-        {"max_ver": "5.0.0", "cve": "CVE-2023-23752", "cvss": 5.3, "severity": "MEDIUM",
-         "desc": "Unauthorized information disclosure via REST API"},
+        {"affected_to": "5.0.0", "fixed_version": "5.0.1", "cve": "CVE-2023-23752", "cvss": 5.3,
+         "severity": "MEDIUM", "desc": "Unauthorized information disclosure via REST API",
+         "exploit_available": True, "cisa_kev": True},
+        {"affected_to": "4.2.7", "fixed_version": "4.2.8", "cve": "CVE-2023-23751", "cvss": 4.3,
+         "severity": "MEDIUM", "desc": "Improper access check in webservice endpoints"},
+    ],
+    "react": [
+        {"affected_to": "18.2.0", "fixed_version": "18.3.0", "cve": "CVE-2024-43800", "cvss": 6.1,
+         "severity": "MEDIUM", "desc": "XSS in react-dev-utils via crafted URL"},
+    ],
+    "angular": [
+        {"affected_to": "16.2.8", "fixed_version": "16.2.9", "cve": "CVE-2023-26116", "cvss": 5.3,
+         "severity": "MEDIUM", "desc": "ReDoS vulnerability in Angular core"},
+        {"affected_to": "15.2.9", "fixed_version": "15.2.10", "cve": "CVE-2023-26117", "cvss": 5.3,
+         "severity": "MEDIUM", "desc": "ReDoS in angular-expressions parser"},
+    ],
+    "vue.js": [
+        {"affected_to": "2.7.14", "fixed_version": "2.7.15", "cve": "CVE-2024-6783", "cvss": 6.1,
+         "severity": "MEDIUM", "desc": "ReDoS vulnerability in Vue template compiler"},
+    ],
+    "bootstrap": [
+        {"affected_to": "5.3.1", "fixed_version": "5.3.2", "cve": "CVE-2024-6484", "cvss": 6.1,
+         "severity": "MEDIUM", "desc": "XSS via carousel component"},
+        {"affected_to": "4.3.1", "fixed_version": "4.4.0", "cve": "CVE-2019-8331", "cvss": 6.1,
+         "severity": "MEDIUM", "desc": "XSS in tooltip or popover data-template attribute",
+         "exploit_available": True},
+    ],
+    "lodash": [
+        {"affected_to": "4.17.20", "fixed_version": "4.17.21", "cve": "CVE-2021-23337", "cvss": 7.2,
+         "severity": "HIGH", "desc": "Command injection via template function",
+         "exploit_available": True},
+        {"affected_to": "4.17.20", "fixed_version": "4.17.21", "cve": "CVE-2020-28500", "cvss": 5.3,
+         "severity": "MEDIUM", "desc": "ReDoS via toNumber, trim, trimEnd functions"},
+        {"affected_to": "4.17.15", "fixed_version": "4.17.16", "cve": "CVE-2020-8203", "cvss": 7.4,
+         "severity": "HIGH", "desc": "Prototype pollution via zipObjectDeep"},
+    ],
+    "moment.js": [
+        {"affected_to": "2.29.3", "fixed_version": "2.29.4", "cve": "CVE-2022-31129", "cvss": 7.5,
+         "severity": "HIGH", "desc": "ReDoS in string parsing via rfc2822 regex",
+         "exploit_available": True},
+        {"affected_to": "2.29.1", "fixed_version": "2.29.2", "cve": "CVE-2022-24785", "cvss": 7.5,
+         "severity": "HIGH", "desc": "Path traversal in moment.locale"},
+    ],
+    "express": [
+        {"affected_to": "4.19.1", "fixed_version": "4.19.2", "cve": "CVE-2024-29041", "cvss": 6.1,
+         "severity": "MEDIUM", "desc": "Open redirect via URL validation bypass"},
+        {"affected_to": "4.17.2", "fixed_version": "4.17.3", "cve": "CVE-2022-24999", "cvss": 7.5,
+         "severity": "HIGH", "desc": "Prototype pollution via qs module",
+         "exploit_available": True},
+    ],
+    "magento": [
+        {"affected_to": "2.4.3", "fixed_version": "2.4.3-p2", "cve": "CVE-2022-24086", "cvss": 9.8,
+         "severity": "CRITICAL", "desc": "Improper input validation leading to RCE",
+         "exploit_available": True, "cisa_kev": True},
+        {"affected_to": "2.4.4", "fixed_version": "2.4.5", "cve": "CVE-2022-24093", "cvss": 9.1,
+         "severity": "CRITICAL", "desc": "OS command injection via crafted request"},
+    ],
+    "tomcat": [
+        {"affected_to": "10.1.18", "fixed_version": "10.1.19", "cve": "CVE-2024-50379", "cvss": 9.8,
+         "severity": "CRITICAL", "desc": "RCE via TOCTOU race condition on case-insensitive FS",
+         "exploit_available": True, "cisa_kev": True},
+        {"affected_to": "9.0.85", "fixed_version": "9.0.86", "cve": "CVE-2024-23672", "cvss": 7.5,
+         "severity": "HIGH", "desc": "Denial of service via WebSocket connection"},
+        {"affected_to": "10.1.0", "fixed_version": "10.1.1", "cve": "CVE-2023-46589", "cvss": 7.5,
+         "severity": "HIGH", "desc": "HTTP request smuggling via malformed trailer headers"},
+    ],
+    "mysql": [
+        {"affected_to": "8.0.35", "fixed_version": "8.0.36", "cve": "CVE-2024-20960", "cvss": 6.5,
+         "severity": "MEDIUM", "desc": "Optimizer vulnerability allowing DoS"},
+        {"affected_to": "8.0.33", "fixed_version": "8.0.34", "cve": "CVE-2023-22008", "cvss": 4.9,
+         "severity": "MEDIUM", "desc": "InnoDB vulnerability allowing DoS via privileged user"},
+    ],
+    "postgresql": [
+        {"affected_to": "16.1", "fixed_version": "16.2", "cve": "CVE-2024-0985", "cvss": 8.0,
+         "severity": "HIGH", "desc": "Privilege escalation via REFRESH MATERIALIZED VIEW CONCURRENTLY"},
+        {"affected_to": "15.4", "fixed_version": "15.5", "cve": "CVE-2023-5868", "cvss": 4.3,
+         "severity": "MEDIUM", "desc": "Memory disclosure in aggregate function calls"},
+    ],
+    "redis": [
+        {"affected_to": "7.0.14", "fixed_version": "7.0.15", "cve": "CVE-2024-31228", "cvss": 6.5,
+         "severity": "MEDIUM", "desc": "Denial of service via pattern matching on ACL keys"},
+        {"affected_to": "7.0.11", "fixed_version": "7.0.12", "cve": "CVE-2023-45145", "cvss": 3.6,
+         "severity": "LOW", "desc": "Race condition in Unix socket permissions on startup"},
+    ],
+    "mongodb": [
+        {"affected_to": "7.0.3", "fixed_version": "7.0.4", "cve": "CVE-2024-1351", "cvss": 8.1,
+         "severity": "HIGH", "desc": "Improper input validation in mongos query serialization"},
+        {"affected_to": "6.0.11", "fixed_version": "6.0.12", "cve": "CVE-2023-1409", "cvss": 5.3,
+         "severity": "MEDIUM", "desc": "TLS certificate validation bypass"},
+    ],
+    "elasticsearch": [
+        {"affected_to": "8.10.3", "fixed_version": "8.10.4", "cve": "CVE-2023-31419", "cvss": 7.5,
+         "severity": "HIGH", "desc": "StackOverflow DoS via _search API with crafted query"},
+        {"affected_to": "8.9.0", "fixed_version": "8.9.1", "cve": "CVE-2023-31418", "cvss": 7.5,
+         "severity": "HIGH", "desc": "DoS via specially crafted regex in search queries"},
+    ],
+    "gunicorn": [
+        {"affected_to": "21.2.0", "fixed_version": "22.0.0", "cve": "CVE-2024-1135", "cvss": 7.5,
+         "severity": "HIGH", "desc": "HTTP request smuggling via improper chunked transfer parsing"},
+    ],
+    "werkzeug": [
+        {"affected_to": "3.0.2", "fixed_version": "3.0.3", "cve": "CVE-2024-34069", "cvss": 7.5,
+         "severity": "HIGH", "desc": "RCE via debugger when running on non-localhost",
+         "exploit_available": True},
+        {"affected_to": "2.3.7", "fixed_version": "2.3.8", "cve": "CVE-2023-46136", "cvss": 7.5,
+         "severity": "HIGH", "desc": "DoS via high resource usage in multipart form parser"},
+    ],
+    "asp.net": [
+        {"affected_to": "8.0.1", "fixed_version": "8.0.2", "cve": "CVE-2024-21386", "cvss": 7.5,
+         "severity": "HIGH", "desc": "DoS via SignalR server"},
+        {"affected_to": "7.0.12", "fixed_version": "7.0.13", "cve": "CVE-2023-36899", "cvss": 8.1,
+         "severity": "HIGH", "desc": "Elevation of privilege via crafted request"},
+    ],
+    "litespeed": [
+        {"affected_to": "6.0.11", "fixed_version": "6.0.12", "cve": "CVE-2022-0073", "cvss": 8.8,
+         "severity": "HIGH", "desc": "Privilege escalation via race condition"},
+        {"affected_to": "5.4.12", "fixed_version": "6.0.0", "cve": "CVE-2022-0074", "cvss": 8.8,
+         "severity": "HIGH", "desc": "Privilege escalation through unchecked path"},
     ],
 }
 
@@ -273,7 +400,52 @@ CPE_MAPPINGS = {
     "redis": "cpe:2.3:a:redis:redis",
     "elasticsearch": "cpe:2.3:a:elastic:elasticsearch",
     "mongodb": "cpe:2.3:a:mongodb:mongodb",
+    "react": "cpe:2.3:a:facebook:react",
+    "angular": "cpe:2.3:a:google:angular",
+    "vue.js": "cpe:2.3:a:vuejs:vue.js",
+    "bootstrap": "cpe:2.3:a:getbootstrap:bootstrap",
+    "lodash": "cpe:2.3:a:lodash:lodash",
+    "moment.js": "cpe:2.3:a:momentjs:moment",
+    "express": "cpe:2.3:a:expressjs:express",
+    "magento": "cpe:2.3:a:adobe:magento",
+    "gunicorn": "cpe:2.3:a:gunicorn:gunicorn",
+    "werkzeug": "cpe:2.3:a:palletsprojects:werkzeug",
+    "litespeed": "cpe:2.3:a:litespeedtech:litespeed_web_server",
+    "asp.net": "cpe:2.3:a:microsoft:asp.net_core",
 }
+
+TECH_NAME_TO_DB_KEY = {
+    "wordpress": "wordpress", "joomla": "joomla", "drupal": "drupal",
+    "magento": "magento", "shopify": "shopify",
+    "jquery": "jquery", "react": "react", "angular": "angular",
+    "vue.js": "vue.js", "bootstrap": "bootstrap", "lodash": "lodash",
+    "moment.js": "moment.js",
+    "apache": "apache", "nginx": "nginx", "iis": "iis",
+    "litespeed": "litespeed", "caddy": "caddy",
+    "php": "php", "asp.net": "asp.net", "java": "java",
+    "python": "python", "node.js": "express",
+    "openssl": "openssl", "tomcat": "tomcat",
+    "mysql": "mysql", "postgresql": "postgresql", "redis": "redis",
+    "mongodb": "mongodb", "elasticsearch": "elasticsearch",
+    "gunicorn": "gunicorn", "werkzeug": "werkzeug",
+}
+
+OSV_ECOSYSTEM_MAP = {
+    "jquery": ("npm", "jquery"),
+    "lodash": ("npm", "lodash"),
+    "moment.js": ("npm", "moment"),
+    "react": ("npm", "react"),
+    "angular": ("npm", "@angular/core"),
+    "vue.js": ("npm", "vue"),
+    "bootstrap": ("npm", "bootstrap"),
+    "express": ("npm", "express"),
+    "wordpress": ("Packagist", "wordpress/wordpress"),
+    "drupal": ("Packagist", "drupal/core"),
+    "werkzeug": ("PyPI", "werkzeug"),
+    "gunicorn": ("PyPI", "gunicorn"),
+}
+
+SEVERITY_ORDER = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1, "INFO": 0}
 
 
 # ============================================================
@@ -391,6 +563,62 @@ class ToolRunner:
             return "", str(e), -1
 
 
+class CVECache:
+    """File-based cache for CVE API responses to avoid redundant queries."""
+
+    def __init__(self, cache_dir=None, ttl_hours=24):
+        self.cache_dir = cache_dir or os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), ".cve_cache")
+        self.ttl = ttl_hours * 3600
+
+    def get(self, key):
+        path = self._key_to_path(key)
+        if not os.path.exists(path):
+            return None
+        try:
+            with open(path, "r") as f:
+                entry = json.load(f)
+            if time.time() - entry.get("ts", 0) > self.ttl:
+                return None
+            return entry.get("data")
+        except Exception:
+            return None
+
+    def set(self, key, data):
+        try:
+            os.makedirs(self.cache_dir, exist_ok=True)
+            path = self._key_to_path(key)
+            with open(path, "w") as f:
+                json.dump({"ts": time.time(), "data": data}, f)
+        except Exception:
+            pass
+
+    def _key_to_path(self, key):
+        h = hashlib.sha256(key.encode()).hexdigest()[:24]
+        return os.path.join(self.cache_dir, f"{h}.json")
+
+
+class NVDRateLimiter:
+    """Sliding-window rate limiter specific to NVD API constraints."""
+
+    def __init__(self, has_api_key=False):
+        self.window = 30.0
+        self.max_requests = 50 if has_api_key else 5
+        self._lock = threading.Lock()
+        self._request_times = []
+
+    def wait(self):
+        with self._lock:
+            now = time.monotonic()
+            self._request_times = [t for t in self._request_times if now - t < self.window]
+            if len(self._request_times) >= self.max_requests:
+                oldest = self._request_times[0]
+                sleep_for = self.window - (now - oldest) + 0.5
+                if sleep_for > 0:
+                    time.sleep(sleep_for)
+            self._request_times.append(time.monotonic())
+
+
 class ReconData:
     """Central data store for all reconnaissance findings on a single domain."""
 
@@ -423,6 +651,7 @@ class ReconData:
 
     def compute_risk_score(self):
         score = 0
+        kev_bonus = 0
         for v in self.vulnerabilities:
             sev = v.get("severity", "INFO")
             if sev == "CRITICAL":
@@ -433,6 +662,15 @@ class ReconData:
                 score += 5
             elif sev == "LOW":
                 score += 2
+            # Extra weight for actively exploited CVEs
+            if v.get("cisa_kev"):
+                kev_bonus += 15
+            elif v.get("exploit_available"):
+                kev_bonus += 5
+            # High EPSS probability
+            if (v.get("epss_score") or 0) > 0.5:
+                kev_bonus += 5
+        score += min(kev_bonus, 40)
         # Missing security headers
         for sh in self.security_headers:
             if not sh.get("present", False):
@@ -465,6 +703,25 @@ class ReconData:
         else:
             self.risk_level = "INFO"
 
+    def vuln_summary(self):
+        summary = {
+            "total": len(self.vulnerabilities),
+            "by_severity": {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0, "INFO": 0},
+            "by_source": {},
+            "cisa_kev_count": 0,
+            "exploitable_count": 0,
+        }
+        for v in self.vulnerabilities:
+            sev = v.get("severity", "INFO")
+            summary["by_severity"][sev] = summary["by_severity"].get(sev, 0) + 1
+            src = v.get("source", "unknown")
+            summary["by_source"][src] = summary["by_source"].get(src, 0) + 1
+            if v.get("cisa_kev"):
+                summary["cisa_kev_count"] += 1
+            if v.get("exploit_available"):
+                summary["exploitable_count"] += 1
+        return summary
+
     def to_dict(self):
         return {
             "domain": self.domain,
@@ -486,6 +743,7 @@ class ReconData:
             "robots": self.robots,
             "ports": self.ports,
             "vulnerabilities": self.vulnerabilities,
+            "vuln_summary": self.vuln_summary(),
         }
 
 
@@ -1194,10 +1452,13 @@ class PortScanner:
 # ============================================================
 
 class VulnChecker:
-    """Checks detected technologies against CVE databases and assesses security posture."""
+    """Checks detected technologies against multiple CVE databases and assesses security posture."""
 
     NVD_API = "https://services.nvd.nist.gov/rest/json/cves/2.0"
     VULNERS_API = "https://vulners.com/api/v3/burp/software/"
+    OSV_API = "https://api.osv.dev/v1/query"
+    CISA_KEV_URL = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+    EPSS_API = "https://api.first.org/data/v1/epss"
 
     def __init__(self, config, logger, rate_limiter):
         self.config = config
@@ -1210,75 +1471,253 @@ class VulnChecker:
             self.session.proxies = {"http": config.proxy, "https": config.proxy}
         self.timeout = config.timeout
         self._checked_products = set()
+        self._vuln_lock = threading.Lock()
+        nvd_key = getattr(config, "nvd_api_key", None)
+        self._nvd_rl = NVDRateLimiter(has_api_key=bool(nvd_key))
+        self._cache = CVECache()
+        self._cve_sources = getattr(config, "cve_sources", ["builtin", "nvd"])
+        self._cve_depth = getattr(config, "cve_depth", "standard")
+        self._min_severity = getattr(config, "cve_severity", "LOW")
+        # Load external CVE database if configured
+        self._external_db = {}
+        self._load_external_db()
 
-    def run(self, data):
-        self._check_known_vulns(data)
-        self._check_nvd(data)
-        self._check_ssl_vulns(data)
-        self._check_missing_headers(data)
-        self._check_risky_ports(data)
-        data.compute_risk_score()
-        return data
+    def _load_external_db(self):
+        """Load external CVE database JSON file if available."""
+        db_path = getattr(self.config, "cve_db", None)
+        if not db_path:
+            default_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cve_database.json")
+            if os.path.exists(default_path):
+                db_path = default_path
+        if not db_path or not os.path.exists(db_path):
+            return
+        try:
+            with open(db_path, "r") as f:
+                data = json.load(f)
+            self._external_db = data.get("vulnerabilities", {})
+            total = sum(len(v) for v in self._external_db.values())
+            self.log.info(f"Loaded external CVE database: {total} entries from {db_path}")
+        except Exception as e:
+            self.log.warning(f"Failed to load external CVE DB: {e}")
 
-    def _version_lte(self, detected, max_ver):
-        """Check if detected version <= max vulnerable version."""
-        if not detected or not max_ver:
+    # ---- Helpers ----
+
+    def _make_vuln_entry(self, cve_id, cvss_score, severity, description,
+                         affected_component, source, references=None,
+                         fixed_version=None, exploit_available=False,
+                         cisa_kev=False, remediation=None):
+        """Construct a standardized vulnerability entry dict."""
+        return {
+            "cve_id": cve_id,
+            "cvss_score": cvss_score,
+            "severity": severity,
+            "description": description,
+            "affected_component": affected_component,
+            "source": source,
+            "references": references or [],
+            "epss_score": None,
+            "exploit_available": exploit_available,
+            "cisa_kev": cisa_kev,
+            "fixed_version": fixed_version,
+            "remediation": remediation,
+        }
+
+    def _meets_severity(self, severity):
+        return SEVERITY_ORDER.get(severity, 0) >= SEVERITY_ORDER.get(self._min_severity, 0)
+
+    def _add_vuln(self, data, entry):
+        """Thread-safe deduplication and append."""
+        if not self._meets_severity(entry["severity"]):
+            return
+        with self._vuln_lock:
+            cve_id = entry["cve_id"]
+            if cve_id and cve_id != "N/A":
+                if any(v["cve_id"] == cve_id for v in data.vulnerabilities):
+                    return
+            data.vulnerabilities.append(entry)
+
+    def _parse_version(self, version_str):
+        """Parse version string into comparable tuple of ints."""
+        if not version_str:
+            return ()
+        v = version_str.strip().lstrip("v")
+        parts = re.findall(r'\d+', v)
+        return tuple(int(p) for p in parts)
+
+    def _version_in_range(self, detected, affected_from=None, affected_to=None):
+        """Check if detected version falls within affected range.
+        If only affected_to: detected <= affected_to (backward compat with max_ver).
+        If both: affected_from <= detected <= affected_to.
+        """
+        if not detected:
             return False
         try:
-            d_parts = [int(x) for x in re.findall(r'\d+', detected)]
-            m_parts = [int(x) for x in re.findall(r'\d+', max_ver)]
-            for i in range(max(len(d_parts), len(m_parts))):
-                d = d_parts[i] if i < len(d_parts) else 0
-                m = m_parts[i] if i < len(m_parts) else 0
-                if d < m:
-                    return True
-                if d > m:
+            d = self._parse_version(detected)
+            if not d:
+                return False
+            if affected_to:
+                t = self._parse_version(affected_to)
+                if not t:
                     return False
-            return True  # equal
+                # Pad to same length
+                maxlen = max(len(d), len(t))
+                d_padded = d + (0,) * (maxlen - len(d))
+                t_padded = t + (0,) * (maxlen - len(t))
+                if d_padded > t_padded:
+                    return False
+            if affected_from:
+                f = self._parse_version(affected_from)
+                if f:
+                    maxlen = max(len(d), len(f))
+                    d_padded = d + (0,) * (maxlen - len(d))
+                    f_padded = f + (0,) * (maxlen - len(f))
+                    if d_padded < f_padded:
+                        return False
+            return True
         except Exception:
             return False
 
+    def _extract_cvss(self, metrics):
+        """Extract CVSS score and severity from NVD metrics."""
+        return VulnChecker._extract_cvss_static(metrics)
+
+    @staticmethod
+    def _extract_cvss_static(metrics):
+        """Extract CVSS score and severity from NVD metrics (static version)."""
+        for key in ("cvssMetricV31", "cvssMetricV30", "cvssMetricV2"):
+            data = metrics.get(key, [])
+            if data:
+                cvss_data = data[0].get("cvssData", {})
+                score = cvss_data.get("baseScore", 0)
+                sev = cvss_data.get("baseSeverity", "")
+                if sev:
+                    return score, sev.upper()
+                if score >= 9:
+                    return score, "CRITICAL"
+                elif score >= 7:
+                    return score, "HIGH"
+                elif score >= 4:
+                    return score, "MEDIUM"
+                else:
+                    return score, "LOW"
+        return 0.0, "INFO"
+
+    # ---- Orchestration ----
+
+    def run(self, data):
+        sources = self._cve_sources
+
+        if "builtin" in sources:
+            self._check_known_vulns(data)
+        if "nvd" in sources:
+            self._check_nvd(data)
+        if "osv" in sources:
+            self._check_osv(data)
+        if "vulners" in sources:
+            self._check_vulners(data)
+
+        # Always run infrastructure checks
+        self._check_ssl_vulns(data)
+        self._check_missing_headers(data)
+        self._check_risky_ports(data)
+
+        # Enrichment passes (on all discovered CVEs)
+        self._enrich_cisa_kev(data)
+        self._enrich_epss(data)
+
+        data.compute_risk_score()
+        return data
+
+    # ---- Built-in DB ----
+
     def _check_known_vulns(self, data):
         self.log.info("Checking built-in vulnerability database")
+        before = len(data.vulnerabilities)
+
+        all_dbs = dict(KNOWN_VULNS_DB)
+        for key, entries in self._external_db.items():
+            if key in all_dbs:
+                existing_cves = {e["cve"] for e in all_dbs[key]}
+                all_dbs[key] = list(all_dbs[key]) + [e for e in entries if e.get("cve") not in existing_cves]
+            else:
+                all_dbs[key] = entries
+
         for tech in data.technologies:
             name = tech["name"].lower()
             version = tech.get("version")
             if not version:
                 continue
-            # Map tech name to DB key
-            db_key = None
-            for key in KNOWN_VULNS_DB:
-                if key in name.lower():
-                    db_key = key
-                    break
+            db_key = TECH_NAME_TO_DB_KEY.get(name)
             if not db_key:
+                for key in all_dbs:
+                    if key in name:
+                        db_key = key
+                        break
+            if not db_key or db_key not in all_dbs:
                 continue
 
-            for vuln in KNOWN_VULNS_DB[db_key]:
-                if self._version_lte(version, vuln["max_ver"]):
-                    vuln_entry = {
-                        "cve_id": vuln["cve"],
-                        "cvss_score": vuln["cvss"],
-                        "severity": vuln["severity"],
-                        "description": vuln["desc"],
-                        "affected_component": f"{tech['name']} {version}",
-                        "source": "built-in-db",
-                        "references": [f"https://nvd.nist.gov/vuln/detail/{vuln['cve']}"],
-                    }
-                    # Avoid duplicates
-                    if not any(v["cve_id"] == vuln["cve"] for v in data.vulnerabilities):
-                        data.vulnerabilities.append(vuln_entry)
-                        self.log.vuln(vuln["severity"],
-                                      f"{vuln['cve']} - {tech['name']} {version}: {vuln['desc']} (CVSS: {vuln['cvss']})")
+            for vuln in all_dbs[db_key]:
+                affected_to = vuln.get("affected_to") or vuln.get("max_ver")
+                affected_from = vuln.get("affected_from")
+                if self._version_in_range(version, affected_from, affected_to):
+                    fixed = vuln.get("fixed_version")
+                    remediation = f"Upgrade to {fixed}" if fixed else None
+                    entry = self._make_vuln_entry(
+                        cve_id=vuln["cve"], cvss_score=vuln["cvss"],
+                        severity=vuln["severity"], description=vuln["desc"],
+                        affected_component=f"{tech['name']} {version}",
+                        source="built-in-db",
+                        references=[f"https://nvd.nist.gov/vuln/detail/{vuln['cve']}"],
+                        fixed_version=fixed,
+                        exploit_available=vuln.get("exploit_available", False),
+                        cisa_kev=vuln.get("cisa_kev", False),
+                        remediation=remediation,
+                    )
+                    self._add_vuln(data, entry)
+                    self.log.vuln(vuln["severity"],
+                                  f"{vuln['cve']} - {tech['name']} {version}: {vuln['desc']} (CVSS: {vuln['cvss']})")
 
-        found = len(data.vulnerabilities)
+        found = len(data.vulnerabilities) - before
         if found:
             self.log.success(f"Built-in DB: {found} vulnerabilities matched")
         else:
             self.log.info("Built-in DB: no known vulnerabilities matched")
 
+    # ---- NVD API ----
+
+    def _nvd_request(self, params, max_retries=3):
+        """NVD request with rate limiting and exponential backoff retries."""
+        for attempt in range(max_retries):
+            try:
+                self._nvd_rl.wait()
+                headers = {}
+                nvd_key = getattr(self.config, "nvd_api_key", None)
+                if nvd_key:
+                    headers["apiKey"] = nvd_key
+                resp = self.session.get(self.NVD_API, params=params, headers=headers, timeout=20)
+                if resp.status_code == 200:
+                    return resp.json()
+                elif resp.status_code == 403:
+                    wait = 2 ** attempt * 10
+                    self.log.warning(f"NVD rate limited, waiting {wait}s (attempt {attempt + 1})")
+                    time.sleep(wait)
+                elif resp.status_code == 503:
+                    time.sleep(2 ** attempt * 5)
+                else:
+                    self.log.debug(f"NVD returned status {resp.status_code}")
+                    return None
+            except requests.exceptions.Timeout:
+                continue
+            except Exception as e:
+                self.log.debug(f"NVD request error: {e}")
+                return None
+        return None
+
     def _check_nvd(self, data):
         self.log.info("Querying NIST NVD for CVEs (this may take a moment)")
+        max_results = {"quick": 10, "standard": 20, "thorough": 100}.get(self._cve_depth, 20)
+        page_size = min(20, max_results)
+
         for tech in data.technologies:
             name = tech["name"].lower()
             version = tech.get("version")
@@ -1289,81 +1728,300 @@ class VulnChecker:
                 continue
             self._checked_products.add(product_key)
 
-            # Try CPE-based search first
+            cache_key = f"nvd:{product_key}"
+            cached = self._cache.get(cache_key)
+            if cached is not None:
+                self._process_nvd_results(cached, tech, data)
+                continue
+
             cpe_base = None
             for key, cpe in CPE_MAPPINGS.items():
                 if key in name:
                     cpe_base = cpe
                     break
 
-            try:
-                # Rate limit: NVD allows 5 req/30s without key
-                time.sleep(6)
-                params = {"resultsPerPage": 10}
+            all_vulns = []
+            start_index = 0
+            while start_index < max_results:
+                params = {"resultsPerPage": page_size, "startIndex": start_index}
                 if cpe_base:
                     params["cpeName"] = f"{cpe_base}:{version}:*:*:*:*:*:*:*"
                 else:
                     params["keywordSearch"] = f"{tech['name']} {version}"
                     params["keywordExactMatch"] = ""
 
-                resp = self.session.get(self.NVD_API, params=params, timeout=20)
+                result = self._nvd_request(params)
+                if not result:
+                    break
+                vulns = result.get("vulnerabilities", [])
+                all_vulns.extend(vulns)
+                total = result.get("totalResults", 0)
+                start_index += page_size
+                if start_index >= total or not vulns:
+                    break
+
+            if all_vulns:
+                self._cache.set(cache_key, all_vulns)
+            self._process_nvd_results(all_vulns, tech, data)
+
+    def _process_nvd_results(self, vulns, tech, data):
+        added = 0
+        for v in vulns:
+            cve_data = v.get("cve", {})
+            cve_id = cve_data.get("id", "N/A")
+            desc_list = cve_data.get("descriptions", [])
+            desc = next((d["value"] for d in desc_list if d["lang"] == "en"), "No description")
+            metrics = cve_data.get("metrics", {})
+            cvss_score, severity = self._extract_cvss(metrics)
+            refs = [r.get("url", "") for r in cve_data.get("references", [])[:3]]
+
+            entry = self._make_vuln_entry(
+                cve_id=cve_id, cvss_score=cvss_score, severity=severity,
+                description=desc[:300],
+                affected_component=f"{tech['name']} {tech.get('version', '')}",
+                source="nvd", references=refs,
+            )
+            self._add_vuln(data, entry)
+            added += 1
+
+        if added:
+            self.log.success(f"NVD: {added} CVEs found for {tech['name']} {tech.get('version', '')}")
+
+    # ---- OSV.dev API ----
+
+    def _check_osv(self, data):
+        self.log.info("Querying OSV.dev for open-source vulnerabilities")
+        for tech in data.technologies:
+            name = tech["name"].lower()
+            version = tech.get("version")
+            if not version:
+                continue
+            eco_info = OSV_ECOSYSTEM_MAP.get(name)
+            if not eco_info:
+                continue
+            ecosystem, pkg_name = eco_info
+
+            cache_key = f"osv:{pkg_name}:{version}"
+            cached = self._cache.get(cache_key)
+            if cached is not None:
+                self._process_osv_results(cached, tech, data)
+                continue
+
+            try:
+                self.rl.acquire()
+                payload = {"package": {"name": pkg_name, "ecosystem": ecosystem}, "version": version}
+                resp = self.session.post(self.OSV_API, json=payload, timeout=15)
                 if resp.status_code == 200:
                     result = resp.json()
-                    vulns = result.get("vulnerabilities", [])
-                    added = 0
-                    for v in vulns[:10]:
-                        cve_data = v.get("cve", {})
-                        cve_id = cve_data.get("id", "N/A")
-                        if any(existing["cve_id"] == cve_id for existing in data.vulnerabilities):
-                            continue
-                        desc_list = cve_data.get("descriptions", [])
-                        desc = next((d["value"] for d in desc_list if d["lang"] == "en"), "No description")
-                        metrics = cve_data.get("metrics", {})
-                        cvss_score = 0.0
-                        severity = "INFO"
-                        cvss_v31 = metrics.get("cvssMetricV31", [])
-                        if cvss_v31:
-                            cvss_score = cvss_v31[0].get("cvssData", {}).get("baseScore", 0)
-                            severity = cvss_v31[0].get("cvssData", {}).get("baseSeverity", "INFO").upper()
-                        else:
-                            cvss_v2 = metrics.get("cvssMetricV2", [])
-                            if cvss_v2:
-                                cvss_score = cvss_v2[0].get("cvssData", {}).get("baseScore", 0)
-                                if cvss_score >= 9:
-                                    severity = "CRITICAL"
-                                elif cvss_score >= 7:
-                                    severity = "HIGH"
-                                elif cvss_score >= 4:
-                                    severity = "MEDIUM"
-                                else:
-                                    severity = "LOW"
-
-                        refs = [r.get("url", "") for r in cve_data.get("references", [])[:3]]
-
-                        vuln_entry = {
-                            "cve_id": cve_id,
-                            "cvss_score": cvss_score,
-                            "severity": severity,
-                            "description": desc[:300],
-                            "affected_component": f"{tech['name']} {version}",
-                            "source": "nvd",
-                            "references": refs,
-                        }
-                        data.vulnerabilities.append(vuln_entry)
-                        self.log.vuln(severity, f"{cve_id} (CVSS: {cvss_score}) - {desc[:100]}...")
-                        added += 1
-
-                    if added:
-                        self.log.success(f"NVD: {added} CVEs found for {tech['name']} {version}")
-                elif resp.status_code == 403:
-                    self.log.warning("NVD API rate limit hit, skipping remaining lookups")
-                    break
+                    vulns = result.get("vulns", [])
+                    if vulns:
+                        self._cache.set(cache_key, vulns)
+                    self._process_osv_results(vulns, tech, data)
                 else:
-                    self.log.debug(f"NVD returned status {resp.status_code}")
-            except requests.exceptions.Timeout:
-                self.log.debug(f"NVD request timed out for {tech['name']}")
+                    self.log.debug(f"OSV returned status {resp.status_code} for {pkg_name}")
             except Exception as e:
-                self.log.debug(f"NVD error for {tech['name']}: {e}")
+                self.log.debug(f"OSV error for {pkg_name}: {e}")
+
+    def _process_osv_results(self, vulns, tech, data):
+        added = 0
+        for v in vulns:
+            osv_id = v.get("id", "N/A")
+            aliases = v.get("aliases", [])
+            cve_id = next((a for a in aliases if a.startswith("CVE-")), osv_id)
+            summary = v.get("summary", v.get("details", "No description"))[:300]
+            severity_data = v.get("severity", [])
+            cvss_score = 0.0
+            severity = "MEDIUM"
+            for s in severity_data:
+                if s.get("type") == "CVSS_V3":
+                    score_str = s.get("score", "")
+                    try:
+                        parts = score_str.split("/")
+                        for part in parts:
+                            try:
+                                cvss_score = float(part)
+                                break
+                            except ValueError:
+                                continue
+                    except Exception:
+                        pass
+            if cvss_score >= 9:
+                severity = "CRITICAL"
+            elif cvss_score >= 7:
+                severity = "HIGH"
+            elif cvss_score >= 4:
+                severity = "MEDIUM"
+            elif cvss_score > 0:
+                severity = "LOW"
+
+            refs = [r.get("url", "") for r in v.get("references", [])[:3]]
+            fixed_ver = None
+            for affected in v.get("affected", []):
+                for rng in affected.get("ranges", []):
+                    for evt in rng.get("events", []):
+                        if "fixed" in evt:
+                            fixed_ver = evt["fixed"]
+
+            entry = self._make_vuln_entry(
+                cve_id=cve_id, cvss_score=cvss_score, severity=severity,
+                description=summary,
+                affected_component=f"{tech['name']} {tech.get('version', '')}",
+                source="osv", references=refs,
+                fixed_version=fixed_ver,
+                remediation=f"Upgrade to {fixed_ver}" if fixed_ver else None,
+            )
+            self._add_vuln(data, entry)
+            added += 1
+
+        if added:
+            self.log.success(f"OSV: {added} vulnerabilities found for {tech['name']}")
+
+    # ---- Vulners API ----
+
+    def _check_vulners(self, data):
+        self.log.info("Querying Vulners.com for vulnerability data")
+        for tech in data.technologies:
+            name = tech["name"].lower()
+            version = tech.get("version")
+            if not version:
+                continue
+
+            cache_key = f"vulners:{name}:{version}"
+            cached = self._cache.get(cache_key)
+            if cached is not None:
+                self._process_vulners_results(cached, tech, data)
+                continue
+
+            try:
+                self.rl.acquire()
+                params = {"software": tech["name"], "version": version, "type": "software"}
+                resp = self.session.get(self.VULNERS_API, params=params, timeout=15)
+                if resp.status_code == 200:
+                    result = resp.json()
+                    if result.get("result") == "OK":
+                        vulns = result.get("data", {}).get("search", [])
+                        if vulns:
+                            self._cache.set(cache_key, vulns)
+                        self._process_vulners_results(vulns, tech, data)
+                else:
+                    self.log.debug(f"Vulners returned status {resp.status_code}")
+            except Exception as e:
+                self.log.debug(f"Vulners error for {name}: {e}")
+
+    def _process_vulners_results(self, vulns, tech, data):
+        added = 0
+        for v in vulns[:15]:
+            src = v.get("_source", v) if isinstance(v, dict) else {}
+            vuln_id = src.get("id", "N/A")
+            cve_list = src.get("cvelist", [])
+            cve_id = cve_list[0] if cve_list else vuln_id
+            cvss_score = src.get("cvss", {}).get("score", 0) if isinstance(src.get("cvss"), dict) else src.get("cvss", 0) or 0
+            try:
+                cvss_score = float(cvss_score)
+            except (ValueError, TypeError):
+                cvss_score = 0.0
+            if cvss_score >= 9:
+                severity = "CRITICAL"
+            elif cvss_score >= 7:
+                severity = "HIGH"
+            elif cvss_score >= 4:
+                severity = "MEDIUM"
+            else:
+                severity = "LOW"
+            desc = src.get("description", src.get("title", "No description"))[:300]
+            refs = [src.get("href", "")] if src.get("href") else []
+
+            entry = self._make_vuln_entry(
+                cve_id=cve_id, cvss_score=cvss_score, severity=severity,
+                description=desc,
+                affected_component=f"{tech['name']} {tech.get('version', '')}",
+                source="vulners", references=refs,
+            )
+            self._add_vuln(data, entry)
+            added += 1
+
+        if added:
+            self.log.success(f"Vulners: {added} vulnerabilities found for {tech['name']}")
+
+    # ---- Enrichment: CISA KEV ----
+
+    def _enrich_cisa_kev(self, data):
+        if not data.vulnerabilities:
+            return
+        self.log.info("Checking CISA Known Exploited Vulnerabilities catalog")
+        cache_key = "cisa_kev_catalog"
+        kev_ids = self._cache.get(cache_key)
+        if kev_ids is None:
+            try:
+                self.rl.acquire()
+                resp = self.session.get(self.CISA_KEV_URL, timeout=15)
+                if resp.status_code == 200:
+                    catalog = resp.json()
+                    kev_ids = [v.get("cveID") for v in catalog.get("vulnerabilities", [])]
+                    self._cache.set(cache_key, kev_ids)
+                else:
+                    self.log.debug(f"CISA KEV returned status {resp.status_code}")
+                    return
+            except Exception as e:
+                self.log.debug(f"CISA KEV error: {e}")
+                return
+
+        kev_set = set(kev_ids)
+        enriched = 0
+        for v in data.vulnerabilities:
+            if v.get("cve_id") in kev_set and not v.get("cisa_kev"):
+                v["cisa_kev"] = True
+                v["exploit_available"] = True
+                enriched += 1
+        if enriched:
+            self.log.warning(f"CISA KEV: {enriched} CVEs are actively exploited in the wild")
+
+    # ---- Enrichment: EPSS ----
+
+    def _enrich_epss(self, data):
+        cve_ids = [v["cve_id"] for v in data.vulnerabilities
+                   if v.get("cve_id") and v["cve_id"].startswith("CVE-")]
+        if not cve_ids:
+            return
+        self.log.info("Fetching EPSS exploit probability scores")
+
+        # Batch in groups of 100
+        for i in range(0, len(cve_ids), 100):
+            batch = cve_ids[i:i + 100]
+            cache_key = f"epss:{hashlib.md5(','.join(sorted(batch)).encode()).hexdigest()}"
+            cached = self._cache.get(cache_key)
+            if cached is not None:
+                epss_map = cached
+            else:
+                try:
+                    self.rl.acquire()
+                    params = {"cve": ",".join(batch)}
+                    resp = self.session.get(self.EPSS_API, params=params, timeout=15)
+                    if resp.status_code == 200:
+                        result = resp.json()
+                        epss_map = {}
+                        for entry in result.get("data", []):
+                            epss_map[entry.get("cve")] = {
+                                "score": float(entry.get("epss", 0)),
+                                "percentile": float(entry.get("percentile", 0)),
+                            }
+                        self._cache.set(cache_key, epss_map)
+                    else:
+                        continue
+                except Exception as e:
+                    self.log.debug(f"EPSS error: {e}")
+                    continue
+
+            enriched = 0
+            for v in data.vulnerabilities:
+                cve = v.get("cve_id")
+                if cve in epss_map:
+                    v["epss_score"] = epss_map[cve]["score"]
+                    enriched += 1
+            if enriched:
+                self.log.info(f"EPSS: enriched {enriched} CVEs with exploit probability scores")
+
+    # ---- Infrastructure checks (SSL, headers, ports) ----
 
     def _check_ssl_vulns(self, data):
         if not data.ssl:
@@ -1381,34 +2039,27 @@ class VulnChecker:
         ]
         for condition, cve_id, cvss, severity, desc in checks:
             if condition:
-                vuln_entry = {
-                    "cve_id": cve_id or "N/A",
-                    "cvss_score": cvss,
-                    "severity": severity,
-                    "description": desc,
-                    "affected_component": f"SSL/TLS ({data.domain})",
-                    "source": "ssl-check",
-                    "references": [],
-                }
+                entry = self._make_vuln_entry(
+                    cve_id=cve_id or "N/A", cvss_score=cvss, severity=severity,
+                    description=desc,
+                    affected_component=f"SSL/TLS ({data.domain})",
+                    source="ssl-check",
+                )
                 if not any(v.get("description") == desc for v in data.vulnerabilities):
-                    data.vulnerabilities.append(vuln_entry)
+                    self._add_vuln(data, entry)
                     self.log.vuln(severity, desc)
 
-        # Check weak ciphers
         cipher = data.ssl.get("cipher_suite", "")
         weak_ciphers = ["RC4", "DES", "3DES", "NULL", "EXPORT", "MD5"]
         for wc in weak_ciphers:
             if wc.lower() in cipher.lower():
-                vuln_entry = {
-                    "cve_id": "N/A",
-                    "cvss_score": 5.0,
-                    "severity": "MEDIUM",
-                    "description": f"Weak cipher suite detected: {cipher} (contains {wc})",
-                    "affected_component": f"SSL/TLS ({data.domain})",
-                    "source": "ssl-check",
-                    "references": [],
-                }
-                data.vulnerabilities.append(vuln_entry)
+                entry = self._make_vuln_entry(
+                    cve_id="N/A", cvss_score=5.0, severity="MEDIUM",
+                    description=f"Weak cipher suite detected: {cipher} (contains {wc})",
+                    affected_component=f"SSL/TLS ({data.domain})",
+                    source="ssl-check",
+                )
+                self._add_vuln(data, entry)
                 self.log.vuln("MEDIUM", f"Weak cipher: {cipher}")
                 break
 
@@ -1416,16 +2067,15 @@ class VulnChecker:
         self.log.info("Assessing missing security headers")
         for sh in data.security_headers:
             if not sh.get("present") and sh.get("severity") in ("HIGH", "MEDIUM"):
-                vuln_entry = {
-                    "cve_id": "N/A",
-                    "cvss_score": 3.0 if sh["severity"] == "MEDIUM" else 5.0,
-                    "severity": sh["severity"],
-                    "description": sh.get("description", f"Missing header: {sh['name']}"),
-                    "affected_component": f"HTTP Headers ({data.domain})",
-                    "source": "header-check",
-                    "references": [],
-                }
-                data.vulnerabilities.append(vuln_entry)
+                entry = self._make_vuln_entry(
+                    cve_id="N/A",
+                    cvss_score=3.0 if sh["severity"] == "MEDIUM" else 5.0,
+                    severity=sh["severity"],
+                    description=sh.get("description", f"Missing header: {sh['name']}"),
+                    affected_component=f"HTTP Headers ({data.domain})",
+                    source="header-check",
+                )
+                self._add_vuln(data, entry)
 
     def _check_risky_ports(self, data):
         self.log.info("Assessing open port risks")
@@ -1433,16 +2083,15 @@ class VulnChecker:
             port_num = port_info["port"]
             if port_num in HIGH_RISK_PORTS:
                 service, severity, desc = HIGH_RISK_PORTS[port_num]
-                vuln_entry = {
-                    "cve_id": "N/A",
-                    "cvss_score": {"CRITICAL": 9.0, "HIGH": 7.0, "MEDIUM": 5.0, "LOW": 3.0}.get(severity, 3.0),
-                    "severity": severity,
-                    "description": f"Port {port_num} ({service}) open: {desc}",
-                    "affected_component": f"Port {port_num} ({data.domain})",
-                    "source": "port-risk",
-                    "references": [],
-                }
-                data.vulnerabilities.append(vuln_entry)
+                entry = self._make_vuln_entry(
+                    cve_id="N/A",
+                    cvss_score={"CRITICAL": 9.0, "HIGH": 7.0, "MEDIUM": 5.0, "LOW": 3.0}.get(severity, 3.0),
+                    severity=severity,
+                    description=f"Port {port_num} ({service}) open: {desc}",
+                    affected_component=f"Port {port_num} ({data.domain})",
+                    source="port-risk",
+                )
+                self._add_vuln(data, entry)
                 self.log.vuln(severity, f"Port {port_num} ({service}): {desc}")
 
 
@@ -1518,14 +2167,34 @@ class ReportGenerator:
 
         # Vulnerabilities summary
         if data.vulnerabilities:
+            vs = data.vuln_summary()
             sorted_vulns = sorted(data.vulnerabilities, key=lambda v: v.get("cvss_score", 0), reverse=True)
-            print(f"  {R}{B}--- Vulnerabilities ({len(sorted_vulns)}) ---{RST}")
+            print(f"  {R}{B}--- Vulnerabilities ({vs['total']}) ---{RST}")
+            sev_line = " | ".join(f"{k}: {v}" for k, v in vs["by_severity"].items() if v > 0)
+            print(f"    Severity: {sev_line}")
+            if vs["cisa_kev_count"]:
+                print(f"    {R}{B}CISA KEV (actively exploited): {vs['cisa_kev_count']}{RST}")
+            if vs["exploitable_count"]:
+                print(f"    {Y}Exploit available: {vs['exploitable_count']}{RST}")
+            src_line = " | ".join(f"{k}: {v}" for k, v in vs["by_source"].items())
+            print(f"    Sources: {src_line}")
+            print()
             for v in sorted_vulns[:20]:
                 sev = v.get("severity", "INFO")
                 sc = risk_colors.get(sev, W)
-                print(f"    {sc}[{sev}]{RST} {v.get('cve_id', 'N/A')} "
-                      f"(CVSS: {v.get('cvss_score', 'N/A')}) - {v.get('description', '')[:100]}")
-                print(f"           Affected: {v.get('affected_component', 'N/A')}")
+                badges = ""
+                if v.get("cisa_kev"):
+                    badges += f" {R}{B}[KEV]{RST}"
+                if v.get("exploit_available") and not v.get("cisa_kev"):
+                    badges += f" {Y}[EXPLOIT]{RST}"
+                epss = v.get("epss_score")
+                epss_str = f" EPSS:{epss:.0%}" if epss else ""
+                print(f"    {sc}[{sev}]{RST}{badges} {v.get('cve_id', 'N/A')} "
+                      f"(CVSS: {v.get('cvss_score', 'N/A')}{epss_str}) - {v.get('description', '')[:100]}")
+                detail = f"           Affected: {v.get('affected_component', 'N/A')}"
+                if v.get("fixed_version"):
+                    detail += f" | {G}Fixed in: {v['fixed_version']}{RST}"
+                print(detail)
             if len(sorted_vulns) > 20:
                 print(f"    ... and {len(sorted_vulns) - 20} more (see full report)")
             print()
@@ -1602,7 +2271,33 @@ Examples:
         parser.add_argument("--accept-disclaimer", action="store_true",
                             help="Accept legal disclaimer without prompt")
 
+        # CVE detection options
+        parser.add_argument("--nvd-api-key", default=None,
+                            help="NVD API key for higher rate limits (or set NVD_API_KEY env var)")
+        parser.add_argument("--cve-db", default=None,
+                            help="Path to local CVE database JSON file")
+        parser.add_argument("--cve-sources", default="builtin,nvd",
+                            help="Comma-separated CVE sources: builtin,nvd,osv,vulners (default: builtin,nvd)")
+        parser.add_argument("--cve-severity", default="LOW",
+                            choices=["CRITICAL", "HIGH", "MEDIUM", "LOW"],
+                            help="Minimum CVE severity to report (default: LOW)")
+        parser.add_argument("--cve-depth", default="standard",
+                            choices=["quick", "standard", "thorough"],
+                            help="CVE check depth - affects API query volume (default: standard)")
+        parser.add_argument("--update-cve-db", action="store_true",
+                            help="Download/update the local CVE database and exit")
+
         args = parser.parse_args()
+
+        # Resolve env vars for API keys
+        if not args.nvd_api_key:
+            args.nvd_api_key = os.environ.get("NVD_API_KEY")
+        args.cve_sources = [s.strip().lower() for s in args.cve_sources.split(",")]
+
+        # Handle --update-cve-db (no targets needed)
+        if args.update_cve_db:
+            args.domains = []
+            return args
 
         # Validate targets
         targets = []
@@ -1634,8 +2329,61 @@ Examples:
         args.domains = cleaned
         return args
 
+    def _update_cve_database(self):
+        """Download CVE data for all mapped products and write to cve_database.json."""
+        self.log.info("Updating local CVE database...")
+        db = {"metadata": {"version": "1.0", "last_updated": datetime.now(timezone.utc).isoformat(),
+                           "source": "DomainRecon CVE DB"}, "vulnerabilities": {}}
+        session = requests.Session()
+        session.headers["User-Agent"] = self.config.user_agent
+        session.verify = False
+        nvd_rl = NVDRateLimiter(has_api_key=bool(getattr(self.config, "nvd_api_key", None)))
+        headers = {}
+        if getattr(self.config, "nvd_api_key", None):
+            headers["apiKey"] = self.config.nvd_api_key
+
+        for product, cpe in CPE_MAPPINGS.items():
+            self.log.info(f"  Fetching CVEs for {product}...")
+            try:
+                nvd_rl.wait()
+                params = {"cpeName": f"{cpe}:*:*:*:*:*:*:*:*", "resultsPerPage": 20}
+                resp = session.get("https://services.nvd.nist.gov/rest/json/cves/2.0",
+                                   params=params, headers=headers, timeout=20)
+                if resp.status_code != 200:
+                    self.log.warning(f"  NVD status {resp.status_code} for {product}")
+                    continue
+                result = resp.json()
+                entries = []
+                for v in result.get("vulnerabilities", []):
+                    cve_data = v.get("cve", {})
+                    cve_id = cve_data.get("id")
+                    if not cve_id:
+                        continue
+                    desc_list = cve_data.get("descriptions", [])
+                    desc = next((d["value"] for d in desc_list if d["lang"] == "en"), "")[:300]
+                    metrics = cve_data.get("metrics", {})
+                    cvss_score, severity = VulnChecker._extract_cvss_static(metrics)
+                    entries.append({"cve": cve_id, "cvss": cvss_score, "severity": severity,
+                                    "desc": desc, "affected_to": None, "fixed_version": None})
+                if entries:
+                    db["vulnerabilities"][product] = entries
+                    self.log.success(f"  {product}: {len(entries)} CVEs")
+            except Exception as e:
+                self.log.warning(f"  Error fetching {product}: {e}")
+
+        db["metadata"]["total_cves"] = sum(len(v) for v in db["vulnerabilities"].values())
+        out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cve_database.json")
+        with open(out_path, "w") as f:
+            json.dump(db, f, indent=2)
+        self.log.success(f"CVE database saved: {out_path} ({db['metadata']['total_cves']} CVEs)")
+
     def run(self):
         self.log.banner()
+
+        # Handle --update-cve-db
+        if getattr(self.config, "update_cve_db", False):
+            self._update_cve_database()
+            sys.exit(0)
 
         # Legal disclaimer
         if not self.config.accept_disclaimer:
