@@ -1615,6 +1615,8 @@ class VulnChecker:
             self._check_osv(data)
         if "vulners" in sources:
             self._check_vulners(data)
+        if "cvemap" in sources:
+            self._check_cvemap(data)
 
         # Always run infrastructure checks
         self._check_ssl_vulns(data)
@@ -1942,6 +1944,145 @@ class VulnChecker:
 
         if added:
             self.log.success(f"Vulners: {added} vulnerabilities found for {tech['name']}")
+
+    # ---- cvemap / vulnx (ProjectDiscovery) ----
+
+    def _check_cvemap(self, data):
+        """Query CVEs using ProjectDiscovery's cvemap/vulnx CLI tool."""
+        # Detect available binary: prefer vulnx (v2) over cvemap (v1)
+        cvemap_bin = None
+        for name in ("vulnx", "cvemap"):
+            if ToolRunner.available(name):
+                cvemap_bin = name
+                break
+        if not cvemap_bin:
+            self.log.warning("cvemap/vulnx not found, skipping (install: go install github.com/projectdiscovery/cvemap/cmd/cvemap@latest)")
+            return
+
+        self.log.info(f"Querying CVEs via {cvemap_bin} (ProjectDiscovery)")
+        depth_limit = {"quick": 10, "standard": 25, "thorough": 50}.get(self._cve_depth, 25)
+
+        for tech in data.technologies:
+            name = tech["name"]
+            version = tech.get("version")
+            product_lower = name.lower()
+
+            cache_key = f"cvemap:{product_lower}:{version or 'noversion'}"
+            cached = self._cache.get(cache_key)
+            if cached is not None:
+                self._process_cvemap_results(cached, tech, data)
+                continue
+
+            cmd = [cvemap_bin, "-product", product_lower, "-json", "-l", str(depth_limit), "-silent"]
+
+            # Add severity filter if set above LOW
+            if SEVERITY_ORDER.get(self._min_severity, 0) >= 2:
+                severity_map = {"MEDIUM": "medium,high,critical", "HIGH": "high,critical", "CRITICAL": "critical"}
+                sev_filter = severity_map.get(self._min_severity)
+                if sev_filter:
+                    cmd.extend(["-severity", sev_filter])
+
+            try:
+                stdout, stderr, rc = ToolRunner.run(cmd, timeout=30)
+                if rc != 0:
+                    self.log.debug(f"{cvemap_bin} returned exit code {rc}: {stderr[:200]}")
+                    continue
+
+                results = []
+                for line in stdout.strip().split("\n"):
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        entry = json.loads(line)
+                        results.append(entry)
+                    except json.JSONDecodeError:
+                        continue
+
+                if results:
+                    self._cache.set(cache_key, results)
+                self._process_cvemap_results(results, tech, data)
+
+            except Exception as e:
+                self.log.debug(f"{cvemap_bin} error for {name}: {e}")
+
+    def _process_cvemap_results(self, results, tech, data):
+        added = 0
+        for entry in results:
+            cve_id = entry.get("cve_id") or entry.get("cve-id") or entry.get("id", "N/A")
+            if not cve_id or not cve_id.startswith("CVE-"):
+                continue
+
+            cvss_score = 0.0
+            cvss_metrics = entry.get("cvss_metrics", {})
+            if isinstance(cvss_metrics, dict):
+                for ver_key in ("cvss31", "cvss30", "cvss20"):
+                    if ver_key in cvss_metrics:
+                        cvss_score = cvss_metrics[ver_key].get("score", 0)
+                        break
+            if not cvss_score:
+                cvss_score = entry.get("cvss_score", 0) or entry.get("cvss", 0) or 0
+            try:
+                cvss_score = float(cvss_score)
+            except (ValueError, TypeError):
+                cvss_score = 0.0
+
+            severity = entry.get("severity", "").upper()
+            if not severity or severity not in SEVERITY_ORDER:
+                if cvss_score >= 9:
+                    severity = "CRITICAL"
+                elif cvss_score >= 7:
+                    severity = "HIGH"
+                elif cvss_score >= 4:
+                    severity = "MEDIUM"
+                elif cvss_score > 0:
+                    severity = "LOW"
+                else:
+                    severity = "INFO"
+
+            desc = entry.get("cve_description", entry.get("description", ""))[:300]
+            epss = entry.get("epss", {})
+            epss_score = None
+            if isinstance(epss, dict):
+                epss_score = epss.get("score") or epss.get("epss_score")
+            elif isinstance(epss, (int, float)):
+                epss_score = float(epss)
+
+            is_kev = bool(entry.get("is_exploited") or entry.get("kev") or entry.get("is_kev"))
+            has_poc = bool(entry.get("poc") or entry.get("is_poc"))
+            has_template = bool(entry.get("is_template") or entry.get("template"))
+
+            refs = []
+            if entry.get("reference") and isinstance(entry["reference"], list):
+                refs = entry["reference"][:3]
+            elif entry.get("references") and isinstance(entry["references"], list):
+                refs = entry["references"][:3]
+            refs.append(f"https://nvd.nist.gov/vuln/detail/{cve_id}")
+
+            vuln_entry = self._make_vuln_entry(
+                cve_id=cve_id, cvss_score=cvss_score, severity=severity,
+                description=desc,
+                affected_component=f"{tech['name']} {tech.get('version', '')}".strip(),
+                source="cvemap",
+                references=refs,
+                exploit_available=has_poc or is_kev,
+                cisa_kev=is_kev,
+            )
+            if epss_score is not None:
+                try:
+                    vuln_entry["epss_score"] = float(epss_score)
+                except (ValueError, TypeError):
+                    pass
+
+            # Append nuclei template note if available
+            if has_template:
+                vuln_entry["remediation"] = vuln_entry.get("remediation") or "Nuclei template available for automated detection"
+
+            self._add_vuln(data, vuln_entry)
+            added += 1
+
+        if added:
+            self.log.success(f"cvemap: {added} CVEs found for {tech['name']}")
 
     # ---- Enrichment: CISA KEV ----
 
@@ -2277,7 +2418,7 @@ Examples:
         parser.add_argument("--cve-db", default=None,
                             help="Path to local CVE database JSON file")
         parser.add_argument("--cve-sources", default="builtin,nvd",
-                            help="Comma-separated CVE sources: builtin,nvd,osv,vulners (default: builtin,nvd)")
+                            help="Comma-separated CVE sources: builtin,nvd,osv,vulners,cvemap (default: builtin,nvd)")
         parser.add_argument("--cve-severity", default="LOW",
                             choices=["CRITICAL", "HIGH", "MEDIUM", "LOW"],
                             help="Minimum CVE severity to report (default: LOW)")
@@ -2496,6 +2637,8 @@ Examples:
             "wafw00f": "WAF detection",
             "dig": "DNS queries",
             "subfinder": "Subdomain enumeration",
+            "cvemap": "CVE vulnerability lookup (ProjectDiscovery)",
+            "vulnx": "CVE vulnerability lookup (ProjectDiscovery v2)",
         }
         self.log.info("Checking available external tools:")
         for tool, desc in tools.items():
